@@ -1,0 +1,552 @@
+---
+import '../styles/global.css';
+import Trace from '../components/Trace.astro';
+import ProjectArt from '../components/ProjectArt.astro';
+import { profile, ventures, recent, earlier, skills, recognition } from '../data/profile';
+
+const description = `${profile.name}: ${profile.role}. Backend systems, cloud infrastructure and security.`;
+const year = new Date().getFullYear();
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{profile.name}, {profile.role}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#172024" />
+    <link rel="icon" type="image/svg+xml" href={`${base}/favicon.svg`} />
+    <link rel="canonical" href={Astro.url.href} />
+    <meta property="og:type" content="profile" />
+    <meta property="og:title" content={profile.name} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={Astro.url.href} />
+    <meta property="og:image" content={new URL(`${base}/portrait.jpg`, Astro.site).href} />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+
+    <header class="top wrap">
+      <a class="handle" href="#main">@{profile.handle}</a>
+      <nav aria-label="Sections">
+        <a href="#teams">Teams</a>
+        <a href="#work">Work</a>
+        <a href="#skills">Skills</a>
+        <a href="#contact">Contact</a>
+      </nav>
+    </header>
+
+    <main id="main">
+      <section class="hero" aria-labelledby="name">
+        <img
+          class="portrait"
+          src={`${base}/portrait.jpg`}
+          width="1080"
+          height="1170"
+          alt="Vitalis Ogbonna in a red patterned shirt"
+          fetchpriority="high"
+        />
+        <div class="hero-text wrap">
+          <h1 id="name">{profile.name}</h1>
+          <p class="role">{profile.role}</p>
+          <p class="lede">{profile.summary}</p>
+          <p class="cta">
+            <a class="button" href={`mailto:${profile.email}`}>Email me</a>
+            <a href={profile.links[0].href}>GitHub</a>
+            <a href={profile.links[1].href}>LinkedIn</a>
+          </p>
+        </div>
+      </section>
+
+      <section class="path wrap" aria-label="How I got here">
+        <Trace />
+        <p class="now">{profile.now}</p>
+      </section>
+
+      <section id="teams" class="teams wrap" aria-labelledby="teams-h">
+        <div class="teams-head">
+          <h2 id="teams-h">Teams I built</h2>
+          <p>
+            {['Four', 'Five', 'Six', 'Seven'][ventures.length - 4] ?? ventures.length} products where I formed the engineering team from the first hire and led it:
+            choosing the people, setting the architecture and engineering standards, running
+            code review and mentoring, and owning the path to production.
+          </p>
+        </div>
+        <ul class="ventures">
+          {ventures.map((v) => (
+            <li class="venture">
+              <p class="venture-domain">{v.domain}</p>
+              <h3>{v.name}</h3>
+              <p class="venture-summary">{v.summary}</p>
+              {v.reach && <p class="venture-reach">{v.reach}</p>}
+              <p class="venture-foot">
+                <span class="venture-role">Formed and led the engineering team</span>
+                {v.href && <a href={v.href}>{v.linkLabel}</a>}
+              </p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section id="work" class="block stacked wrap" aria-labelledby="work-h">
+        <h2 id="work-h">Work &amp; career</h2>
+        <div class="tabs" data-tabs>
+          <div class="tablist" role="tablist" aria-label="Work">
+            <button role="tab" id="tab-projects" aria-controls="panel-projects" aria-selected="true">Pioneered projects</button>
+            <button role="tab" id="tab-career" aria-controls="panel-career" aria-selected="false" tabindex="-1">Career breakdown</button>
+          </div>
+
+          <div role="tabpanel" id="panel-projects" aria-labelledby="tab-projects" tabindex="0">
+            <ul class="recent">
+              {recent.map((r) => (
+                <li class="panel">
+                  <div class="panel-art">
+                    <ProjectArt art={r.art} label={`Drawing of the ${r.title.toLowerCase()}`} />
+                  </div>
+                  <div class="panel-text">
+                    <p class="org">{r.domain} at {r.org}{r.period && <>, {r.period}</>}</p>
+                    <h3>{r.title}</h3>
+                    <p class="panel-summary">{r.summary}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div role="tabpanel" id="panel-career" aria-labelledby="tab-career" tabindex="0">
+            <ol class="earlier">
+              {earlier.map((e) => (
+                <li>
+                  <span class="period">{e.period}</span>
+                  <div>
+                    <h3>{e.role}, <span class="at">{e.org}</span></h3>
+                    <p>{e.summary}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </div>
+      </section>
+
+      <section id="skills" class="block wrap" aria-labelledby="skills-h">
+        <h2 id="skills-h">What I work with</h2>
+        <dl class="spec">
+          {skills.map((s) => (
+            <div>
+              <dt>{s.area}</dt>
+              <dd>{s.items}</dd>
+            </div>
+          ))}
+        </dl>
+
+        <h2 class="sub">Education &amp; certifications</h2>
+        <ul class="plain">
+          {recognition.map((r) => <li>{r}</li>)}
+        </ul>
+      </section>
+
+      <section id="contact" class="contact" aria-labelledby="contact-h">
+        <div class="wrap">
+          <h2 id="contact-h">Building something that has to stay up and stay secure?</h2>
+          <p><a class="mail" href={`mailto:${profile.email}`}>{profile.email}</a></p>
+          <ul class="links">
+            {profile.links.map((l) => <li><a href={l.href} rel="me">{l.label}</a></li>)}
+          </ul>
+        </div>
+      </section>
+    </main>
+
+    <footer class="wrap foot">
+      <p>© {year} {profile.name}</p>
+      <p>Portrait by Obinna Banks</p>
+    </footer>
+    <script>
+      // Project drawings trace themselves in when they scroll into view.
+      const arts = document.querySelectorAll('[data-art]');
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
+        document.documentElement.classList.add('motion');
+        const io = new IntersectionObserver((entries) => {
+          for (const e of entries) {
+            if (e.isIntersecting) { e.target.classList.add('on'); io.unobserve(e.target); }
+          }
+        }, { threshold: 0.35 });
+        arts.forEach((a) => io.observe(a));
+      }
+
+      // Tabs: click or arrow keys switch panels. Without JS both panels simply show.
+      for (const root of document.querySelectorAll<HTMLElement>('[data-tabs]')) {
+        const tabs = [...root.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+        const select = (tab: HTMLButtonElement, focus = false) => {
+          for (const t of tabs) {
+            const on = t === tab;
+            t.setAttribute('aria-selected', String(on));
+            t.tabIndex = on ? 0 : -1;
+            document.getElementById(t.getAttribute('aria-controls')!)!.hidden = !on;
+          }
+          if (focus) tab.focus();
+        };
+        root.classList.add('is-ready');
+        // A link like /#career opens that tab directly.
+        const fromHash = tabs.find((t) => t.getAttribute('aria-controls') === `panel-${location.hash.slice(1)}`);
+        select(fromHash ?? tabs[0]);
+        tabs.forEach((tab, i) => {
+          tab.addEventListener('click', () => select(tab));
+          tab.addEventListener('keydown', (e) => {
+            const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+            if (step) { e.preventDefault(); select(tabs[(i + step + tabs.length) % tabs.length], true); }
+            if (e.key === 'Home') { e.preventDefault(); select(tabs[0], true); }
+            if (e.key === 'End') { e.preventDefault(); select(tabs[tabs.length - 1], true); }
+          });
+        });
+      }
+    </script>
+  </body>
+</html>
+
+<style>
+  /* Width lives on the box itself so section rules line up with the text. */
+  .wrap {
+    width: min(76rem, 100% - 2 * var(--gutter));
+    margin-inline: auto;
+  }
+
+  .top {
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: 2;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding-block: 1.75rem;
+    font-size: 0.95rem;
+  }
+  .handle { font-family: var(--display); font-weight: 700; font-size: 1.15rem; text-decoration: none; }
+  .top nav { display: flex; gap: 1.75rem; }
+  .top nav a { text-decoration: none; color: var(--muted); }
+  .top nav a:hover { color: var(--ink); }
+
+  /* Hero: the portrait sits right and dissolves into the backdrop it was shot on. */
+  .hero {
+    position: relative;
+    min-height: min(100svh, 62rem);
+    display: grid;
+    align-items: center;
+    background: linear-gradient(var(--raised) 75%, var(--paper));
+    overflow: hidden;
+  }
+  .portrait {
+    position: absolute;
+    right: 0;
+    top: 0;
+    height: 100%;
+    width: auto;
+    max-width: 62%;
+    object-fit: cover;
+    object-position: 30% 20%;
+    mask-image:
+      linear-gradient(to right, transparent 0%, #000 35%),
+      linear-gradient(to top, transparent 0%, #000 22%);
+    mask-composite: intersect;
+  }
+  .hero-text {
+    position: relative;
+    padding-block: 8rem 5rem;
+  }
+
+  h1 {
+    font-size: clamp(3.4rem, 10.5vw, 10rem);
+    font-weight: 800;
+    font-stretch: 80%;
+    letter-spacing: -0.025em;
+    line-height: 0.86;
+    max-width: 7ch;
+    text-shadow: 0 2px 30px rgb(0 0 0 / 0.35);
+  }
+
+  .role {
+    font-family: var(--display);
+    font-size: clamp(1.2rem, 2.2vw, 1.6rem);
+    color: var(--signal);
+    margin-top: 1.25rem;
+  }
+
+  .lede {
+    max-width: 46ch;
+    font-size: 1.1rem;
+    margin-top: 1.5rem;
+    color: color-mix(in srgb, var(--ink) 88%, var(--muted));
+  }
+
+  .cta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1.5rem;
+    margin-top: 2.25rem;
+  }
+  .button {
+    display: inline-block;
+    background: var(--trace);
+    color: #fff;
+    text-decoration: none;
+    font-weight: 700;
+    padding: 0.8rem 1.4rem;
+    border-radius: 2px;
+  }
+  .button:hover { background: #b84545; color: #fff; }
+
+  .path { padding-block: clamp(3rem, 6vw, 4.5rem) clamp(3rem, 6vw, 4rem); }
+  .now {
+    max-width: 62ch;
+    margin-top: 2.5rem;
+    padding-left: 1rem;
+    border-left: 2px solid var(--trace);
+    color: var(--muted);
+  }
+
+  /* Teams I built: the most prominent work on the page. */
+  .teams {
+    padding-block: clamp(3.5rem, 7vw, 6rem);
+    border-top: 1px solid var(--rule);
+  }
+  .teams-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+    gap: 1.5rem 4rem;
+    align-items: end;
+    margin-bottom: clamp(2rem, 4vw, 3rem);
+  }
+  .teams-head h2 {
+    font-size: clamp(2.4rem, 5.5vw, 4.75rem);
+    font-weight: 800;
+    font-stretch: 80%;
+    line-height: 0.92;
+  }
+  .teams-head p { font-size: 1.1rem; max-width: 52ch; color: color-mix(in srgb, var(--ink) 85%, var(--muted)); }
+  .ventures {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem;
+  }
+  .venture {
+    display: flex;
+    flex-direction: column;
+    background: var(--raised);
+    border-top: 3px solid var(--trace);
+    border-radius: 0 0 6px 6px;
+    padding: clamp(1.5rem, 3vw, 2.5rem);
+  }
+  /* An odd one out at the end gets the full row instead of leaving a gap. */
+  .venture:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .venture-domain { color: var(--signal); font-size: 0.95rem; }
+  .venture h3 {
+    font-size: clamp(2.4rem, 5vw, 4rem);
+    font-weight: 800;
+    font-stretch: 80%;
+    line-height: 0.95;
+    margin-top: 0.5rem;
+  }
+  .venture-summary { margin-top: 1.25rem; font-size: 1.05rem; max-width: 52ch; }
+  .venture-reach { margin-top: 0.75rem; color: var(--muted); max-width: 52ch; }
+  .venture-foot {
+    margin-top: auto;
+    padding-top: 1.75rem;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem 1.5rem;
+    font-size: 0.95rem;
+  }
+  .venture-role { font-weight: 700; }
+
+  .block {
+    padding-block: clamp(3rem, 7vw, 5rem);
+    border-top: 1px solid var(--rule);
+    display: grid;
+    grid-template-columns: minmax(12rem, 1fr) 3fr;
+    column-gap: 3rem;
+    row-gap: 2rem;
+  }
+  .block > h2 {
+    grid-column: 1;
+    font-size: clamp(1.6rem, 2.6vw, 2rem);
+    font-stretch: 90%;
+  }
+  .block > :not(h2) { grid-column: 2; }
+  /* Stacked variant: heading sits on top of its content instead of beside it. */
+  .block.stacked { grid-template-columns: 1fr; row-gap: 1.75rem; }
+  .block.stacked > h2,
+  .block.stacked > :not(h2) { grid-column: 1; }
+  .block > .sub { margin-top: 2.5rem; font-size: 1.3rem; color: var(--muted); }
+  .block > .sub + * { margin-top: 2.5rem; }
+
+  .recent, .earlier, .plain, .links { list-style: none; margin: 0; padding: 0; }
+
+  /* Tabs: plain text labels; the active one is underlined in the accent red. */
+  .tablist { display: none; }
+  .is-ready .tablist {
+    display: flex;
+    gap: 2rem;
+    border-bottom: 1px solid var(--rule);
+    margin-bottom: 2.25rem;
+  }
+  [role='tab'] {
+    appearance: none;
+    background: none;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    padding: 0 0 0.85rem;
+    font: inherit;
+    font-family: var(--display);
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--muted);
+    cursor: pointer;
+    white-space: nowrap;
+    text-align: left;
+  }
+  [role='tab']:hover { color: var(--ink); }
+  [role='tab'][aria-selected='true'] { color: var(--ink); border-bottom-color: var(--trace); }
+  [role='tabpanel']:focus-visible { outline-offset: 8px; }
+  /* Without JS both panels show, one after the other. */
+  .tabs:not(.is-ready) [role='tabpanel'] + [role='tabpanel'] { margin-top: 3rem; }
+
+  /* Projects: large panels, drawing and text alternating sides. */
+  .recent { display: grid; gap: clamp(3rem, 6vw, 5.5rem); }
+  .panel {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: clamp(1.5rem, 4vw, 4rem);
+    align-items: center;
+  }
+  .panel:nth-child(even) { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+  .panel:nth-child(even) .panel-art { order: 2; }
+  .panel-art {
+    background: var(--raised);
+    border-radius: 6px;
+    padding: clamp(1.25rem, 3vw, 2.5rem);
+    border-bottom: 3px solid var(--trace);
+  }
+  .panel h3 {
+    font-size: clamp(1.8rem, 3.4vw, 3rem);
+    font-weight: 700;
+    font-stretch: 85%;
+    line-height: 1;
+    margin-top: 0.75rem;
+  }
+  .org { color: var(--signal); font-size: 0.95rem; }
+  .panel-summary { margin-top: 1rem; font-size: 1.1rem; max-width: 40ch; }
+
+  /* Career rows run the full width: dates, role, then what was done. */
+  .earlier { display: grid; }
+  .earlier li {
+    display: grid;
+    grid-template-columns: 9rem minmax(0, 1fr);
+    gap: 1rem 2rem;
+    padding-block: 1.25rem;
+    border-top: 1px solid var(--rule);
+  }
+  .earlier li:first-child { border-top: 0; padding-top: 0; }
+  .earlier li > div {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    gap: 0.25rem 2rem;
+  }
+  .period { color: var(--muted); font-variant-numeric: tabular-nums; }
+  .earlier h3 { font-family: var(--body); font-size: 1rem; font-weight: 700; line-height: 1.5; }
+  .at { font-weight: 400; color: var(--muted); }
+  .earlier p { color: var(--muted); }
+
+  .spec { margin: 0; }
+  .spec div {
+    display: grid;
+    grid-template-columns: 9rem 1fr;
+    gap: 1rem;
+    padding-block: 0.7rem;
+    border-bottom: 1px solid var(--rule);
+  }
+  .spec div:first-child { padding-top: 0; }
+  .spec dt { color: var(--muted); }
+  .spec dd { margin: 0; }
+
+  .plain { display: grid; gap: 0.5rem; }
+  .plain li { padding-left: 1.25rem; position: relative; }
+  .plain li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.7em;
+    width: 0.45rem;
+    height: 1px;
+    background: var(--trace);
+  }
+
+  .contact {
+    background: #b94444;
+    color: #fff;
+    padding-block: clamp(4rem, 9vw, 7rem);
+  }
+  .contact h2 {
+    font-size: clamp(2rem, 4.5vw, 3.5rem);
+    font-stretch: 88%;
+    max-width: 16ch;
+  }
+  .mail {
+    display: inline-block;
+    margin-top: 2rem;
+    font-family: var(--display);
+    font-size: clamp(1.2rem, 2.8vw, 1.9rem);
+    word-break: break-word;
+    text-decoration-color: #fff;
+  }
+  .contact a:hover { color: #fff; text-decoration-thickness: 4px; }
+  .links { display: flex; flex-wrap: wrap; gap: 1.5rem; margin-top: 1.5rem; }
+  .links a { color: #fff; text-decoration-color: rgb(255 255 255 / 0.5); }
+  .contact :focus-visible { outline-color: #fff; }
+
+  .foot {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.5rem 2rem;
+    padding-block: 2rem 2.5rem;
+    color: var(--muted);
+    font-size: 0.85rem;
+  }
+
+  @media (max-width: 760px) {
+    .top nav { gap: 1rem; }
+    .hero { display: block; min-height: 0; }
+    .portrait {
+      position: static;
+      display: block;
+      width: 100%;
+      max-width: none;
+      height: auto;
+      aspect-ratio: 1 / 1;
+      object-position: 62% 10%;
+      mask-image: linear-gradient(to top, transparent 0%, #000 35%);
+      mask-composite: add;
+    }
+    .hero-text {
+      margin-top: -3.5rem;
+      padding-block: 0 3rem;
+    }
+    .block { grid-template-columns: 1fr; }
+    .block > h2, .block > :not(h2) { grid-column: 1; }
+    .block > .sub + * { margin-top: 0; }
+    .is-ready .tablist { gap: 1.5rem; }
+    [role='tab'] { font-size: 1rem; }
+    .panel, .panel:nth-child(even) { grid-template-columns: 1fr; }
+    .teams-head, .ventures { grid-template-columns: 1fr; }
+    .panel:nth-child(even) .panel-art { order: 0; }
+    .earlier li, .earlier li > div { grid-template-columns: 1fr; gap: 0.2rem; }
+    .spec div { grid-template-columns: 1fr; gap: 0.2rem; }
+  }
+</style>
