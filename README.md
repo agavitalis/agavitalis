@@ -89,6 +89,7 @@ Products where I formed the engineering team from the first hire and led it:
 - 🛒 **[Oneway](https://www.tryoneway.com/)** — Wallet payments, self-checkout and AI-powered inventory for retailers
 - 🔁 **[Ibx](https://www.ibxp2p.com/)** — Peer-to-peer currency exchange, 235,000+ app downloads
 - 🚀 **[Ebeaku](https://ebeaku.com/)** — Deploy apps in a few clicks, on a server you own
+- 🩺 **[CribMD](https://www.cribmd.com/)** — Telemedicine, doctor home visits and an online pharmacy
 
 ---
 

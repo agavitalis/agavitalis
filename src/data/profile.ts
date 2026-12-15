@@ -63,6 +63,15 @@ export const ventures: { name: string; domain: string; summary: string; reach?: 
     href: 'https://ebeaku.com/',
     linkLabel: 'ebeaku.com',
   },
+  {
+    name: 'CribMD',
+    domain: 'Digital health',
+    summary:
+      'Affordable healthcare on demand: consult a licensed doctor by chat, audio or video, book a doctor home visit, order medicine from the online pharmacy, or join an individual or corporate health plan.',
+    reach: 'Consultations from ₦1,000, with no subscription. Backed by the Google for Startups Accelerator and Norrsken.',
+    href: 'https://www.cribmd.com/',
+    linkLabel: 'cribmd.com',
+  },
 ];
 
 // Pioneered projects. `art` picks the drawing beside each one (src/components/ProjectArt.astro).
